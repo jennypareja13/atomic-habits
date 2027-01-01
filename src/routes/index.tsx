@@ -409,7 +409,7 @@ function Index() {
   const rangeLabel = `${formatDateDisplay(formatDateKey(weekDates[0] ?? selectedDateObject))} – ${formatDateDisplay(formatDateKey(weekDates[6] ?? selectedDateObject))}`;
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-3xl px-5 pb-12 pt-6 sm:px-8 sm:pt-10">
+    <main className="mx-auto min-h-screen w-full max-w-3xl px-5 pb-28 pt-6 sm:px-8 sm:pb-12 sm:pt-10">
       <header className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-aqua/15 text-aqua">
@@ -427,7 +427,7 @@ function Index() {
         </Button>
       </header>
 
-      <nav aria-label="Main navigation" className="sticky top-0 z-20 -mx-5 mt-5 border-y border-navy/10 bg-background/95 px-5 py-2 backdrop-blur sm:static sm:mx-0 sm:rounded-2xl sm:border sm:px-2">
+      <nav aria-label="Main navigation" className="fixed bottom-0 left-0 right-0 z-30 border-t border-navy/10 bg-background/95 px-3 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:rounded-2xl sm:border sm:px-2 sm:pb-2">
         <div className="grid grid-cols-4 gap-1">
           {([
             { id: "today", label: "Today", Icon: CalendarDays },
@@ -558,7 +558,13 @@ function Index() {
           <div className="mb-6">
             <p className="text-sm font-semibold text-aqua">Your consistency at a glance</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-navy">This week</h1>
-            <p className="mt-2 text-sm text-muted-foreground">{rangeLabel}. Select a day to open its checklist.</p>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <p className="text-sm text-muted-foreground">{rangeLabel}. Select a day to open its checklist.</p>
+              <div className="flex shrink-0 gap-1">
+                <Button type="button" size="icon" variant="ghost" aria-label="Previous week" onClick={() => setSelectedDate(formatDateKey(addDays(parseDateKey(selectedDate), -7)))} className="size-9 rounded-xl text-navy shadow-none hover:bg-aqua/15"><ChevronLeft aria-hidden="true" className="size-4" /></Button>
+                <Button type="button" size="icon" variant="ghost" aria-label="Next week" disabled={isNextWeekDisabled} onClick={() => { const nextDate = addDays(parseDateKey(selectedDate), 7); setSelectedDate(formatDateKey(nextDate) > todayKey ? todayKey : formatDateKey(nextDate)); }} className="size-9 rounded-xl text-navy shadow-none hover:bg-aqua/15"><ChevronRight aria-hidden="true" className="size-4" /></Button>
+              </div>
+            </div>
           </div>
           <div className="mb-5 grid grid-cols-3 gap-2">
             <div className="rounded-2xl border border-navy/10 bg-card p-3"><p className="text-xs text-muted-foreground">Scheduled</p><p className="mt-1 text-2xl font-bold text-navy">{weekDates.reduce((sum, date) => sum + habits.filter((habit) => isScheduledOnDate(habit, formatDateKey(date))).length, 0)}</p></div>
