@@ -151,8 +151,10 @@ function Index() {
 
     const refreshToday = () => {
       const currentToday = formatDateKey(new Date());
+      const previousToday = todayRef.current;
+
       setSelectedDate((currentDate) =>
-        currentDate === todayRef.current ? currentToday : currentDate,
+        !currentDate || currentDate === previousToday ? currentToday : currentDate,
       );
       todayRef.current = currentToday;
       setTodayKey(currentToday);
