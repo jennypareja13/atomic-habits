@@ -44,6 +44,7 @@ import {
   isScheduledOnDate,
   parseDateKey,
 } from "@/lib/habit-rules";
+import { getSelectedDateAfterTodayRefresh } from "@/lib/selected-date";
 import {
   loadHabits,
   saveHabits,
@@ -151,8 +152,10 @@ function Index() {
 
     const refreshToday = () => {
       const currentToday = formatDateKey(new Date());
+      const previousToday = todayRef.current;
+
       setSelectedDate((currentDate) =>
-        currentDate === todayRef.current ? currentToday : currentDate,
+        getSelectedDateAfterTodayRefresh(currentDate, previousToday, currentToday),
       );
       todayRef.current = currentToday;
       setTodayKey(currentToday);
