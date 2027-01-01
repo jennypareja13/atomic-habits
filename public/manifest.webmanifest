@@ -1,0 +1,19 @@
+{
+  "name": "My habits",
+  "short_name": "Habits",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#38B2AC",
+  "background_color": "#F4F7F8",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
