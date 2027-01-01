@@ -1,21 +1,49 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  Activity,
+  Apple,
+  Bike,
   BookOpen,
   Brain,
+  BriefcaseBusiness,
+  CalendarDays,
+  Camera,
   Check,
+  ChefHat,
+  Code,
+  Coffee,
   ChevronLeft,
   ChevronRight,
   CircleCheck,
   Clock3,
   Droplets,
   Dumbbell,
+  Flower2,
   Flame,
+  Footprints,
+  Heart,
+  House,
+  Languages,
+  Leaf,
+  Lightbulb,
   Minus,
   Moon,
+  Music,
+  NotebookPen,
+  Palette,
   Pencil,
   PenLine,
+  Pill,
   Plus,
+  Salad,
+  Settings,
+  ShoppingBasket,
+  Smile,
   Sparkles,
+  Sun,
+  Utensils,
+  Wallet,
+  Waves,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -73,6 +101,33 @@ const ICON_OPTIONS: { name: string; Icon: LucideIcon }[] = [
   { name: "Mind", Icon: Brain },
   { name: "Write", Icon: PenLine },
   { name: "Rest", Icon: Moon },
+  { name: "Activity", Icon: Activity },
+  { name: "Apple", Icon: Apple },
+  { name: "Bike", Icon: Bike },
+  { name: "Work", Icon: BriefcaseBusiness },
+  { name: "Calendar", Icon: CalendarDays },
+  { name: "Camera", Icon: Camera },
+  { name: "Cooking", Icon: ChefHat },
+  { name: "Code", Icon: Code },
+  { name: "Coffee", Icon: Coffee },
+  { name: "Flowers", Icon: Flower2 },
+  { name: "Walk", Icon: Footprints },
+  { name: "Heart", Icon: Heart },
+  { name: "Home", Icon: House },
+  { name: "Language", Icon: Languages },
+  { name: "Nature", Icon: Leaf },
+  { name: "Ideas", Icon: Lightbulb },
+  { name: "Music", Icon: Music },
+  { name: "Journal", Icon: NotebookPen },
+  { name: "Art", Icon: Palette },
+  { name: "Health", Icon: Pill },
+  { name: "Food", Icon: Salad },
+  { name: "Shopping", Icon: ShoppingBasket },
+  { name: "Mood", Icon: Smile },
+  { name: "Sunshine", Icon: Sun },
+  { name: "Meals", Icon: Utensils },
+  { name: "Money", Icon: Wallet },
+  { name: "Swim", Icon: Waves },
 ];
 
 const COLOR_OPTIONS: { name: string; value: HabitColor; className: string }[] = [
@@ -138,6 +193,7 @@ function Index() {
   const [editingHabitId, setEditingHabitId] = useState<string | null>(null);
   const [formState, setFormState] = useState<HabitFormState>(EMPTY_FORM);
   const [formError, setFormError] = useState("");
+  const [activeScreen, setActiveScreen] = useState<"today" | "week" | "streaks" | "settings">("today");
   const todayRef = useRef("");
 
   useEffect(() => {
@@ -353,13 +409,13 @@ function Index() {
   const rangeLabel = `${formatDateDisplay(formatDateKey(weekDates[0] ?? selectedDateObject))} – ${formatDateDisplay(formatDateKey(weekDates[6] ?? selectedDateObject))}`;
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-3xl px-5 pb-12 pt-6 sm:px-8 sm:pt-10">
+    <main className="mx-auto min-h-screen w-full max-w-3xl px-5 pb-28 pt-6 sm:px-8 sm:pb-12 sm:pt-10">
       <header className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-aqua/15 text-aqua">
             <Check aria-hidden="true" className="size-6" strokeWidth={3} />
           </div>
-          <span className="truncate text-lg font-bold tracking-tight text-navy">My habits</span>
+          <span className="truncate text-lg font-bold tracking-tight text-navy">Atomic Habits</span>
         </div>
         <Button
           type="button"
@@ -371,18 +427,27 @@ function Index() {
         </Button>
       </header>
 
-      <section className="mt-10 sm:mt-14">
-        <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-aqua">
-          <Sparkles aria-hidden="true" className="size-4" />
-          Your own pace, every day
-        </p>
-        <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight text-navy sm:text-4xl">
-          Make room for good habits.
-        </h1>
-        <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">
-          A small step today is still a step forward.
-        </p>
-      </section>
+      <nav aria-label="Main navigation" className="fixed bottom-0 left-0 right-0 z-30 border-t border-navy/10 bg-background/95 px-3 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur sm:static sm:mx-0 sm:mt-5 sm:rounded-2xl sm:border sm:px-2 sm:pb-2">
+        <div className="grid grid-cols-4 gap-1">
+          {([
+            { id: "today", label: "Today", Icon: CalendarDays },
+            { id: "week", label: "This week", Icon: CalendarDays },
+            { id: "streaks", label: "Streaks", Icon: Flame },
+            { id: "settings", label: "Settings", Icon: Settings },
+          ] as const).map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setActiveScreen(id)}
+              aria-current={activeScreen === id ? "page" : undefined}
+              className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqua sm:flex-row sm:gap-2 sm:text-sm ${activeScreen === id ? "bg-navy text-background" : "text-muted-foreground hover:bg-aqua/10 hover:text-navy"}`}
+            >
+              <Icon aria-hidden="true" className="size-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </nav>
 
       {storageError && (
         <div className="mt-6 rounded-2xl border border-amber/60 bg-amber/15 px-4 py-3 text-sm text-navy" role="alert">
@@ -390,158 +455,172 @@ function Index() {
         </div>
       )}
 
-      <section aria-label="Choose a day" className="mt-8 rounded-3xl border border-navy/10 bg-card p-4 sm:mt-10 sm:p-5">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Your week</p>
-            <p className="mt-1 truncate text-sm font-medium text-navy">{rangeLabel}</p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            {!isSelectedToday && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setSelectedDate(todayKey)}
-                className="mr-1 h-9 rounded-xl px-2 text-xs text-navy shadow-none hover:bg-aqua/15"
-              >
-                Today
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Previous week"
-              onClick={() => setSelectedDate(formatDateKey(addDays(parseDateKey(selectedDate), -7)))}
-              className="size-9 rounded-xl text-navy shadow-none hover:bg-aqua/15"
-            >
-              <ChevronLeft aria-hidden="true" className="size-5" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Next week"
-              disabled={isNextWeekDisabled}
-              onClick={() => {
-                const nextDate = addDays(parseDateKey(selectedDate), 7);
-                setSelectedDate(
-                  formatDateKey(nextDate) > todayKey ? todayKey : formatDateKey(nextDate),
-                );
-              }}
-              className="size-9 rounded-xl text-navy shadow-none hover:bg-aqua/15"
-            >
-              <ChevronRight aria-hidden="true" className="size-5" />
-            </Button>
-          </div>
-        </div>
-        <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
-          {weekDates.map((date) => {
-            const dateKey = formatDateKey(date);
-            const isSelected = dateKey === selectedDate;
-            const isFuture = dateKey > todayKey;
-            const dayName = new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(date);
-            const shortDay = new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(date);
-            return (
-              <button
-                key={dateKey}
-                type="button"
-                aria-label={`${dayName} ${formatDateDisplay(dateKey)}`}
-                aria-pressed={isSelected}
-                disabled={isFuture}
-                onClick={() => setSelectedDate(dateKey)}
-                className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-2.5 text-center transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqua disabled:cursor-not-allowed disabled:opacity-35 ${
-                  isSelected
-                    ? "bg-navy text-background"
-                    : "text-navy hover:bg-aqua/15"
-                }`}
-              >
-                <span className="text-[11px] font-medium sm:text-xs">{shortDay}</span>
-                <span className="text-sm font-bold tabular-nums sm:text-base">{date.getDate()}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-navy/10 pt-4">
-          <div>
-            <h2 className="text-base font-semibold text-navy">
-              {isSelectedToday
-                ? "Today"
-                : new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(selectedDateObject)}
-            </h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">{formatDateDisplay(selectedDate)}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm font-semibold text-navy">
-              {completedCount} of {visibleHabits.length} done
+      {activeScreen === "today" && (
+        <>
+          <section className="mt-8 sm:mt-10">
+            <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-aqua">
+              <Sparkles aria-hidden="true" className="size-4" />
+              Your own pace, every day
             </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">for this day</p>
-          </div>
-        </div>
-        <div
-          role="progressbar"
-          aria-label="Daily progress"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progressPercent}
-          className="mt-3 h-2 overflow-hidden rounded-full bg-navy/10"
-        >
-          <div className="h-full rounded-full bg-aqua transition-[width]" style={{ width: `${progressPercent}%` }} />
-        </div>
-      </section>
-
-      <section className="mt-8 sm:mt-10">
-        <div className="mb-4 flex items-end justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-navy">Your habits</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {isSelectedToday ? "A little progress counts." : "Showing habits scheduled for this day."}
+            <h1 className="max-w-xl text-3xl font-bold leading-tight tracking-tight text-navy sm:text-4xl">
+              Make room for good habits.
+            </h1>
+            <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">
+              A small step today is still a step forward.
             </p>
-          </div>
-        </div>
+          </section>
 
-        {visibleHabits.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-navy/20 px-5 py-10 text-center sm:py-12">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-aqua/15 text-aqua">
-              <CircleCheck aria-hidden="true" className="size-6" />
+          <section aria-label="Choose a day" className="mt-8 rounded-3xl border border-navy/10 bg-card p-4 sm:mt-10 sm:p-5">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Your week</p>
+                <p className="mt-1 truncate text-sm font-medium text-navy">{rangeLabel}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                {!isSelectedToday && (
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedDate(todayKey)} className="mr-1 h-9 rounded-xl px-2 text-xs text-navy shadow-none hover:bg-aqua/15">Today</Button>
+                )}
+                <Button type="button" variant="ghost" size="icon" aria-label="Previous week" onClick={() => setSelectedDate(formatDateKey(addDays(parseDateKey(selectedDate), -7)))} className="size-9 rounded-xl text-navy shadow-none hover:bg-aqua/15">
+                  <ChevronLeft aria-hidden="true" className="size-5" />
+                </Button>
+                <Button type="button" variant="ghost" size="icon" aria-label="Next week" disabled={isNextWeekDisabled} onClick={() => { const nextDate = addDays(parseDateKey(selectedDate), 7); setSelectedDate(formatDateKey(nextDate) > todayKey ? todayKey : formatDateKey(nextDate)); }} className="size-9 rounded-xl text-navy shadow-none hover:bg-aqua/15">
+                  <ChevronRight aria-hidden="true" className="size-5" />
+                </Button>
+              </div>
             </div>
-            <h3 className="mt-4 text-base font-semibold text-navy">
-              {habits.length === 0 ? "Start with one small habit" : "Nothing scheduled for this day"}
-            </h3>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-              {habits.length === 0
-                ? "Add a habit and choose when you want it to show up."
-                : "Your habits appear here only on days they are scheduled."}
-            </p>
-            {habits.length === 0 && (
-              <Button
-                type="button"
-                onClick={openAddDialog}
-                className="mt-5 h-11 rounded-2xl bg-amber px-5 font-semibold text-navy shadow-none hover:bg-amber/90"
-              >
-                <Plus aria-hidden="true" className="size-4" />
-                Add your first habit
-              </Button>
+            <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+              {weekDates.map((date) => {
+                const dateKey = formatDateKey(date);
+                const isSelected = dateKey === selectedDate;
+                const isFuture = dateKey > todayKey;
+                const dayName = new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(date);
+                const shortDay = new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(date);
+                return (
+                  <button key={dateKey} type="button" aria-label={`${dayName} ${formatDateDisplay(dateKey)}`} aria-pressed={isSelected} disabled={isFuture} onClick={() => setSelectedDate(dateKey)} className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-2.5 text-center transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqua disabled:cursor-not-allowed disabled:opacity-35 ${isSelected ? "bg-navy text-background" : "text-navy hover:bg-aqua/15"}`}>
+                    <span className="text-[11px] font-medium sm:text-xs">{shortDay}</span>
+                    <span className="text-sm font-bold tabular-nums sm:text-base">{date.getDate()}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-navy/10 pt-4">
+              <div>
+                <h2 className="text-base font-semibold text-navy">{isSelectedToday ? "Today" : new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(selectedDateObject)}</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">{formatDateDisplay(selectedDate)}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-semibold text-navy">{completedCount} of {visibleHabits.length} done</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">for this day</p>
+              </div>
+            </div>
+            <div role="progressbar" aria-label="Daily progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent} className="mt-3 h-2 overflow-hidden rounded-full bg-navy/10">
+              <div className="h-full rounded-full bg-aqua transition-[width]" style={{ width: `${progressPercent}%` }} />
+            </div>
+          </section>
+
+          <section className="mt-8 sm:mt-10">
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold tracking-tight text-navy">Your habits</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{isSelectedToday ? "A little progress counts." : "Showing habits scheduled for this day."}</p>
+              </div>
+            </div>
+            {visibleHabits.length === 0 ? (
+              <div className="rounded-3xl border border-dashed border-navy/20 px-5 py-10 text-center sm:py-12">
+                <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-aqua/15 text-aqua"><CircleCheck aria-hidden="true" className="size-6" /></div>
+                <h3 className="mt-4 text-base font-semibold text-navy">{habits.length === 0 ? "Start with one small habit" : "Nothing scheduled for this day"}</h3>
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">{habits.length === 0 ? "Add a habit and choose when you want it to show up." : "Your habits appear here only on days they are scheduled."}</p>
+                {habits.length === 0 && <Button type="button" onClick={openAddDialog} className="mt-5 h-11 rounded-2xl bg-amber px-5 font-semibold text-navy shadow-none hover:bg-amber/90"><Plus aria-hidden="true" className="size-4" />Add your first habit</Button>}
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {(["morning", "afternoon", "evening", "anytime"] as const).map((period) => {
+                  const periodHabits = visibleHabits.filter((habit) => habit.timeOfDay === period);
+                  if (periodHabits.length === 0) return null;
+                  const PeriodIcon = period === "morning" ? Sun : period === "afternoon" ? Activity : period === "evening" ? Moon : Clock3;
+                  return (
+                    <section key={period} aria-label={formatTimeOfDay(period)}>
+                      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-navy"><PeriodIcon aria-hidden="true" className="size-4 text-aqua" />{formatTimeOfDay(period)}</h3>
+                      <div className="space-y-3">
+                        {periodHabits.map((habit) => <HabitCard key={habit.id} habit={habit} selectedDate={selectedDate} todayKey={todayKey} onEdit={() => openEditDialog(habit)} onToggleDone={() => toggleDone(habit)} onAdjustProgress={(adjustment) => adjustProgress(habit, adjustment)} onToggleSkip={() => toggleSkip(habit)} />)}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
             )}
+          </section>
+        </>
+      )}
+
+      {activeScreen === "week" && (
+        <section className="mt-8">
+          <div className="mb-6">
+            <p className="text-sm font-semibold text-aqua">Your consistency at a glance</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-navy">This week</h1>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <p className="text-sm text-muted-foreground">{rangeLabel}. Select a day to open its checklist.</p>
+              <div className="flex shrink-0 gap-1">
+                <Button type="button" size="icon" variant="ghost" aria-label="Previous week" onClick={() => setSelectedDate(formatDateKey(addDays(parseDateKey(selectedDate), -7)))} className="size-9 rounded-xl text-navy shadow-none hover:bg-aqua/15"><ChevronLeft aria-hidden="true" className="size-4" /></Button>
+                <Button type="button" size="icon" variant="ghost" aria-label="Next week" disabled={isNextWeekDisabled} onClick={() => { const nextDate = addDays(parseDateKey(selectedDate), 7); setSelectedDate(formatDateKey(nextDate) > todayKey ? todayKey : formatDateKey(nextDate)); }} className="size-9 rounded-xl text-navy shadow-none hover:bg-aqua/15"><ChevronRight aria-hidden="true" className="size-4" /></Button>
+              </div>
+            </div>
           </div>
-        ) : (
-          <div className="space-y-3">
-            {visibleHabits.map((habit) => (
-              <HabitCard
-                key={habit.id}
-                habit={habit}
-                selectedDate={selectedDate}
-                todayKey={todayKey}
-                onEdit={() => openEditDialog(habit)}
-                onToggleDone={() => toggleDone(habit)}
-                onAdjustProgress={(adjustment) => adjustProgress(habit, adjustment)}
-                onToggleSkip={() => toggleSkip(habit)}
-              />
-            ))}
+          <div className="mb-5 grid grid-cols-3 gap-2">
+            <div className="rounded-2xl border border-navy/10 bg-card p-3"><p className="text-xs text-muted-foreground">Scheduled</p><p className="mt-1 text-2xl font-bold text-navy">{weekDates.reduce((sum, date) => sum + habits.filter((habit) => isScheduledOnDate(habit, formatDateKey(date))).length, 0)}</p></div>
+            <div className="rounded-2xl border border-navy/10 bg-card p-3"><p className="text-xs text-muted-foreground">Completed</p><p className="mt-1 text-2xl font-bold text-navy">{weekDates.reduce((sum, date) => sum + habits.filter((habit) => habit.logs[formatDateKey(date)]?.status === "done").length, 0)}</p></div>
+            <div className="rounded-2xl border border-navy/10 bg-card p-3"><p className="text-xs text-muted-foreground">Habits</p><p className="mt-1 text-2xl font-bold text-navy">{habits.length}</p></div>
           </div>
-        )}
-      </section>
+          {habits.length === 0 ? <div className="rounded-3xl border border-dashed border-navy/20 p-8 text-center text-sm text-muted-foreground">Add your first habit to see your weekly progress.</div> : (
+            <div className="space-y-3">
+              {habits.map((habit) => {
+                const Icon = getIconComponent(habit.icon);
+                const days = weekDates.map((date) => {
+                  const key = formatDateKey(date);
+                  return { key, done: habit.logs[key]?.status === "done", skipped: habit.logs[key]?.status === "skipped", scheduled: isScheduledOnDate(habit, key), future: key > todayKey };
+                });
+                const doneCount = days.filter((day) => day.done).length;
+                return (
+                  <article key={habit.id} className="rounded-3xl border border-navy/10 bg-card p-4 sm:p-5">
+                    <div className="mb-4 flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><div className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${COLOR_TONES[habit.color]}`}><Icon aria-hidden="true" className="size-5" /></div><div className="min-w-0"><h2 className="truncate text-sm font-semibold text-navy">{habit.name}</h2><p className="text-xs text-muted-foreground">{doneCount} completed this week</p></div></div><Button type="button" size="sm" variant="ghost" onClick={() => openEditDialog(habit)} className="rounded-xl text-navy shadow-none">Edit</Button></div>
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {days.map((day, index) => <button key={day.key} type="button" disabled={day.future || !day.scheduled} onClick={() => { setSelectedDate(day.key); setActiveScreen("today"); }} aria-label={`${DAY_OPTIONS[index]?.fullName ?? day.key}: ${day.done ? "done" : day.skipped ? "skipped" : day.scheduled ? "not completed" : "not scheduled"}`} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqua disabled:opacity-35 ${day.done ? "bg-aqua text-navy" : day.skipped ? "bg-navy/10 text-muted-foreground" : day.scheduled ? "border border-navy/15 text-navy hover:bg-aqua/10" : "bg-navy/5 text-muted-foreground"}`}><span>{DAY_OPTIONS[index]?.label}</span><span>{day.done ? "✓" : day.skipped ? "–" : day.scheduled && !day.future ? "○" : "·"}</span></button>)}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {activeScreen === "streaks" && (
+        <section className="mt-8">
+          <div className="mb-6">
+            <p className="flex items-center gap-2 text-sm font-semibold text-amber"><Flame aria-hidden="true" className="size-4" />Keep showing up</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-navy">Your streaks</h1>
+            <p className="mt-2 text-sm text-muted-foreground">See your current runs and the personal bests you've built.</p>
+          </div>
+          {habits.length === 0 ? <div className="rounded-3xl border border-dashed border-navy/20 p-8 text-center text-sm text-muted-foreground">Your streaks will appear after you add a habit.</div> : (
+            <div className="space-y-3">
+              {habits.map((habit) => {
+                const Icon = getIconComponent(habit.icon);
+                const streak = getHabitStreaks(habit, todayKey);
+                return <article key={habit.id} className="rounded-3xl border border-navy/10 bg-card p-4 sm:p-5"><div className="flex items-center gap-3"><div className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${COLOR_TONES[habit.color]}`}><Icon aria-hidden="true" className="size-5" /></div><div className="min-w-0 flex-1"><h2 className="truncate font-semibold text-navy">{habit.name}</h2><p className="text-xs text-muted-foreground">Tracked by {streak.unit}</p></div><Button type="button" variant="ghost" size="icon" aria-label={`Edit ${habit.name}`} onClick={() => openEditDialog(habit)} className="rounded-xl text-navy shadow-none"><Pencil aria-hidden="true" className="size-4" /></Button></div><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-2xl bg-amber/15 p-3"><p className="flex items-center gap-1.5 text-xs font-medium text-navy"><Flame aria-hidden="true" className="size-4 text-amber" />Current</p><p className="mt-1 text-2xl font-bold tabular-nums text-navy">{streak.current} <span className="text-xs font-medium">{streak.unit}{streak.current === 1 ? "" : "s"}</span></p></div><div className="rounded-2xl bg-aqua/15 p-3"><p className="text-xs font-medium text-navy">Personal best</p><p className="mt-1 text-2xl font-bold tabular-nums text-navy">{streak.best} <span className="text-xs font-medium">{streak.unit}{streak.best === 1 ? "" : "s"}</span></p></div></div></article>;
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {activeScreen === "settings" && (
+        <section className="mt-8">
+          <div className="mb-6"><p className="text-sm font-semibold text-aqua">Make the tracker yours</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-navy">Settings</h1><p className="mt-2 text-sm text-muted-foreground">Manage your habits and see how your data is stored.</p></div>
+          <article className="rounded-3xl border border-navy/10 bg-card p-5"><h2 className="font-semibold text-navy">Your habits</h2><p className="mt-1 text-sm text-muted-foreground">{habits.length} {habits.length === 1 ? "habit" : "habits"} saved on this device.</p><Button type="button" onClick={openAddDialog} className="mt-4 h-10 rounded-xl bg-navy px-4 text-background shadow-none hover:bg-navy/90"><Plus aria-hidden="true" className="size-4" />Add a habit</Button></article>
+          <article className="mt-3 rounded-3xl border border-navy/10 bg-card p-5"><h2 className="font-semibold text-navy">Data storage</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Your habit list and completion history are stored in this browser on this device. Clearing this site's browser data can remove your saved habits.</p></article>
+          {habits.length > 0 && <article className="mt-3 rounded-3xl border border-navy/10 bg-card p-5"><h2 className="font-semibold text-navy">Manage habits</h2><div className="mt-3 divide-y divide-navy/10">{habits.map((habit) => { const Icon = getIconComponent(habit.icon); return <button key={habit.id} type="button" onClick={() => openEditDialog(habit)} className="flex w-full items-center gap-3 py-3 text-left"><span className={`flex size-9 items-center justify-center rounded-xl ${COLOR_TONES[habit.color]}`}><Icon aria-hidden="true" className="size-4" /></span><span className="min-w-0 flex-1 truncate text-sm font-medium text-navy">{habit.name}</span><Pencil aria-hidden="true" className="size-4 text-muted-foreground" /></button>; })}</div></article>}
+        </section>
+      )}
 
       <Dialog
         open={dialogOpen}
@@ -574,7 +653,7 @@ function Index() {
             </Field>
 
             <Field label="Icon">
-              <div className="grid grid-cols-6 gap-2">
+              <div className="grid grid-cols-8 gap-2 sm:grid-cols-10">
                 {ICON_OPTIONS.map(({ name, Icon }) => (
                   <button
                     key={name}
@@ -582,14 +661,13 @@ function Index() {
                     aria-label={`${name} icon`}
                     aria-pressed={formState.icon === name}
                     onClick={() => changeForm("icon", name)}
-                    className={`flex h-14 flex-col items-center justify-center gap-1 rounded-xl border text-navy focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqua ${
+                    className={`flex h-12 items-center justify-center rounded-xl border text-navy focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-aqua ${
                       formState.icon === name
                         ? "border-aqua bg-aqua/15"
                         : "border-navy/15 hover:bg-aqua/10"
                     }`}
                   >
                     <Icon aria-hidden="true" className="size-5" />
-                    <span className="text-[10px]">{name}</span>
                   </button>
                 ))}
               </div>
