@@ -81,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Atomic Habits" },
       { name: "description", content: "Build consistency one small habit at a time." },
       { name: "theme-color", content: "#38B2AC" },
-      { property: "og:title", content: "My habits" },
+      { property: "og:title", content: "Atomic Habits" },
       { property: "og:description", content: "Build consistency one small habit at a time." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

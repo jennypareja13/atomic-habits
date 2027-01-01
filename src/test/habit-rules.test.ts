@@ -82,6 +82,7 @@ describe("habit streaks", () => {
 
     expect(getHabitStreaks(habit, "2027-01-06")).toEqual({ current: 2, best: 2, unit: "week" });
   });
+
   it("counts weekly completions across different days in each period", () => {
     const habit = makeHabit({
       repeat: { type: "weekly", target: 2 },
@@ -150,5 +151,4 @@ describe("habit streaks", () => {
     });
     expect(getHabitStreaks(habit, "2026-12-10")).toEqual({ current: 1, best: 1, unit: "month" });
   });
-
 });
