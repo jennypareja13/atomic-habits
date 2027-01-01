@@ -142,7 +142,8 @@ function getPeriodStreaks(
   let best = 0;
 
   while (cursor <= activePeriod) {
-    const completed = countCompletionsInPeriod(habit, cursor, formatDateKey(addDays(cursor, 1))) >= repeat.target;
+    const periodEndExclusive = cursor < activePeriod ? getNextPeriodStart(cursor, repeat.type) : addDays(cutoff, 1);
+    const completed = countCompletionsInPeriod(habit, cursor, formatDateKey(periodEndExclusive)) >= repeat.target;
     if (completed) {
       run += 1;
       best = Math.max(best, run);

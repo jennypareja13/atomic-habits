@@ -1,28 +1,45 @@
-# Little Habit Garden
+# Atomic Habits
 
-Mobile-first habit tracker PWA for one person. No login, no backend, all data in localStorage (keep storage in one module so it can be swapped later). No reminders or notifications. No dark mode.
-Palette only: background #F4F7F8, Soft Aqua #38B2AC (done/active), Deep Navy #1E3A5F (text, primary button), Warm Amber #F4A261 (streak flame, add button). Flat, rounded cards, no gradients or shadows.
-Habit fields: name, icon, color (aqua/navy/amber), repeat (daily, specific weekdays Mon-Sun toggles, X times per week, X times per month, X times per year), time of day (anytime/morning/afternoon/evening), goal (none, count, or minutes), end date (optional).
-Streak rules: daily or specific-weekday habits count consecutive scheduled days completed; weekly/monthly/yearly habits count consecutive periods where the target was met. "Skipped" days keep the streak alive but don't add to it. A missed scheduled day resets it. Track current and best streak.
-A habit only shows on days it is scheduled.
+A mobile-first personal habit tracker PWA for one person.
 
-This project was built with [Lovable](https://lovable.dev).
+## Product principles
 
-## Build with Lovable
+- No login or backend; habit data is stored in browser localStorage.
+- No reminders or notifications.
+- Light appearance only; no dark mode.
+- Four planned destinations: Today, This week, Streaks, and Settings.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/6b9c965c-7d02-4d45-9317-13f06d142fa9).
+## Brand
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- Background: #F4F7F8
+- Soft Aqua: #38B2AC (done/active)
+- Deep Navy: #1E3A5F (text and primary actions)
+- Warm Amber: #F4A261 (streak and add accents)
+
+The visual direction uses flat, rounded cards without gradients or shadows.
+
+## Habit behavior
+
+Habits support daily schedules, selected weekdays, or a target number of completions per week, month, or year. Each habit can have a time of day, an optional count/minutes goal, and an optional end date.
+
+Daily and weekday streaks count consecutive scheduled days completed. Weekly, monthly, and yearly streaks count consecutive periods in which the target was met. Skipped days do not add to a streak; missed scheduled days reset it.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+This project uses Bun.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone https://github.com/jennypareja13/atomic-habits.git
+cd atomic-habits
+bun install --frozen-lockfile
+bun run dev
+```
+
+Run the checks:
+
+```sh
+bun run test
+bunx tsc --noEmit
+bun run build
+bun run lint
 ```

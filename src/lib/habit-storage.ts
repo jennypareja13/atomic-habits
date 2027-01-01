@@ -42,6 +42,8 @@ export function loadHabits(): Habit[] {
 }
 
 export function saveHabits(habits: Habit[]): void {
+  // Never replace data that this app cannot currently read and validate.
+  loadHabits();
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
 }
 
