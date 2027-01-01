@@ -115,9 +115,9 @@ const EMPTY_FORM: HabitFormState = {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "My habits | Personal habit tracker" },
+      { title: "Atomic Habits | Personal habit tracker" },
       { name: "description", content: "Keep your habits close and track your progress, one day at a time." },
-      { property: "og:title", content: "My habits" },
+      { property: "og:title", content: "Atomic Habits" },
       { property: "og:description", content: "A simple personal habit tracker." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -131,6 +131,7 @@ function Index() {
   const [selectedDate, setSelectedDate] = useState("");
   const [todayKey, setTodayKey] = useState("");
   const [hasLoaded, setHasLoaded] = useState(false);
+  const [storageReady, setStorageReady] = useState(false);
   const [storageError, setStorageError] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingHabitId, setEditingHabitId] = useState<string | null>(null);
@@ -141,6 +142,7 @@ function Index() {
   useEffect(() => {
     try {
       setHabits(loadHabits());
+      setStorageReady(true);
     } catch {
       setStorageError(
         "Your saved habits could not be opened. Check your browser storage settings, then reload.",
@@ -187,6 +189,7 @@ function Index() {
     visibleHabits.length === 0 ? 0 : Math.round((completedCount / visibleHabits.length) * 100);
 
   function persistHabits(nextHabits: Habit[]) {
+    if (!storageReady) return false;
     try {
       saveHabits(nextHabits);
       setHabits(nextHabits);
@@ -758,7 +761,7 @@ function Index() {
                 type="date"
                 value={formState.endDate}
                 onChange={(event) => changeForm("endDate", event.target.value)}
-                min={todayKey}
+                min={editingHabitId ? undefined : todayKey}
                 className="h-11 rounded-xl border-navy/20 text-navy shadow-none"
               />
             </Field>
