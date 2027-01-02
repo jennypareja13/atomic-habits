@@ -13,6 +13,7 @@ export type HabitGoal =
 export interface HabitLog {
   status?: "done" | "skipped";
   amount?: number;
+  reflection?: { type: "reason"; text: string } | { type: "alternative"; text: string; countsTowardHabit: boolean };
 }
 
 export interface Habit {
@@ -115,7 +116,12 @@ function isHabitLog(value: unknown): value is HabitLog {
   const amount = value["amount"];
   return (
     (status === undefined || status === "done" || status === "skipped") &&
-    (amount === undefined ||
-      (typeof amount === "number" && Number.isFinite(amount) && amount >= 0))
+    (amount === undefined || (typeof amount === "number" && Number.isFinite(amount) && amount >= 0)) &&
+    (value["reflection"] === undefined || isReflection(value["reflection"]))
   );
+}
+function isReflection(value: unknown): value is NonNullable<HabitLog["reflection"]> {
+  if (!isRecord(value) || typeof value["text"] !== "string" || !value["text"].trim()) return false;
+  if (value["type"] === "reason") return true;
+  return value["type"] === "alternative" && typeof value["countsTowardHabit"] === "boolean";
 }
