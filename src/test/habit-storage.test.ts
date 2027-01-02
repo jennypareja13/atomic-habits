@@ -25,6 +25,24 @@ describe("habit storage safety", () => {
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe(originalValue);
   });
 
+  it("loads skip reflections and equivalent activity metadata", () => {
+    const habit = {
+      id: "habit-1", name: "Exercise", icon: "Move", color: "aqua",
+      repeat: { type: "daily" }, timeOfDay: "anytime", goal: { type: "none" },
+      createdAt: "2027-01-01", allowAlternatives: true,
+      logs: { "2027-01-02": { status: "done", reflection: { type: "alternative", text: "Swam instead", countsTowardHabit: true } } },
+    };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify([habit]));
+    expect(loadHabits()).toEqual([habit]);
+  });
+
+  it("rejects malformed reflection metadata without overwriting saved data", () => {
+    const original = JSON.stringify([{ id: "h", name: "Run", icon: "Move", color: "aqua", repeat: { type: "daily" }, timeOfDay: "anytime", goal: { type: "none" }, createdAt: "2027-01-01", logs: { "2027-01-02": { status: "skipped", reflection: { type: "alternative", text: "", countsTowardHabit: "yes" } } } }]);
+    window.localStorage.setItem(STORAGE_KEY, original);
+    expect(() => saveHabits([])).toThrow("Saved habits have an unexpected format.");
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(original);
+  });
+
   it("continues to save when existing stored habits are valid", () => {
     const validHabit = {
       id: "habit-1",
