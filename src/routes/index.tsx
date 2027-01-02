@@ -409,6 +409,7 @@ function Index() {
       const countsTowardHabit = habit.allowAlternatives ?? false;
       updateHabitLog(habit.id, {
         status: countsTowardHabit ? "done" : "skipped",
+        ...(countsTowardHabit && habit.goal.type !== "none" ? { amount: habit.goal.target } : {}),
         reflection: { type: "alternative", text, countsTowardHabit },
       });
     } else {
