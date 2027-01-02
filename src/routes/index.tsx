@@ -167,7 +167,7 @@ const EMPTY_FORM: HabitFormState = {
   goalType: "none",
   goalTarget: 1,
   endDate: "",
-  allowAlternatives: false,
+  allowAlternatives: true,
 };
 
 export const Route = createFileRoute("/")({
