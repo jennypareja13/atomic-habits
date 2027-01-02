@@ -153,6 +153,7 @@ interface HabitFormState {
   goalType: HabitGoal["type"];
   goalTarget: number;
   endDate: string;
+  allowAlternatives: boolean;
 }
 
 const EMPTY_FORM: HabitFormState = {
@@ -166,6 +167,7 @@ const EMPTY_FORM: HabitFormState = {
   goalType: "none",
   goalTarget: 1,
   endDate: "",
+  allowAlternatives: false,
 };
 
 export const Route = createFileRoute("/")({
@@ -193,6 +195,9 @@ function Index() {
   const [editingHabitId, setEditingHabitId] = useState<string | null>(null);
   const [formState, setFormState] = useState<HabitFormState>(EMPTY_FORM);
   const [formError, setFormError] = useState("");
+  const [skipHabitId, setSkipHabitId] = useState<string | null>(null);
+  const [reflectionType, setReflectionType] = useState<"reason" | "alternative">("reason");
+  const [reflectionText, setReflectionText] = useState("");
   const [activeScreen, setActiveScreen] = useState<"today" | "week" | "streaks" | "settings">("today");
   const todayRef = useRef("");
 
@@ -287,6 +292,7 @@ function Index() {
       goalType: habit.goal.type,
       goalTarget: habit.goal.type === "none" ? 1 : habit.goal.target,
       endDate: habit.endDate ?? "",
+      allowAlternatives: habit.allowAlternatives ?? false,
     });
     setFormError("");
     setDialogOpen(true);
@@ -338,6 +344,7 @@ function Index() {
       goal,
       createdAt: existingHabit?.createdAt ?? todayKey,
       logs: existingHabit?.logs ?? {},
+      allowAlternatives: formState.allowAlternatives,
       ...(formState.endDate ? { endDate: formState.endDate } : {}),
     };
     const nextHabits = existingHabit
@@ -387,9 +394,27 @@ function Index() {
   function toggleSkip(habit: Habit) {
     if (habit.logs[selectedDate]?.status === "skipped") {
       updateHabitLog(habit.id);
-    } else {
-      updateHabitLog(habit.id, { status: "skipped" });
+      return;
     }
+    setSkipHabitId(habit.id);
+    setReflectionType("reason");
+    setReflectionText("");
+  }
+
+  function saveSkipReflection() {
+    const habit = habits.find((item) => item.id === skipHabitId);
+    const text = reflectionText.trim();
+    if (!habit || !text) return;
+    if (reflectionType === "alternative") {
+      const countsTowardHabit = habit.allowAlternatives ?? false;
+      updateHabitLog(habit.id, {
+        status: countsTowardHabit ? "done" : "skipped",
+        reflection: { type: "alternative", text, countsTowardHabit },
+      });
+    } else {
+      updateHabitLog(habit.id, { status: "skipped", reflection: { type: "reason", text } });
+    }
+    setSkipHabitId(null);
   }
 
   function deleteEditingHabit() {
@@ -836,6 +861,11 @@ function Index() {
               </Field>
             )}
 
+            <label className="flex items-start gap-3 rounded-2xl border border-navy/10 p-3 text-sm text-navy">
+              <input type="checkbox" checked={formState.allowAlternatives} onChange={(event) => changeForm("allowAlternatives", event.target.checked)} className="mt-1 size-4 accent-[#38B2AC]" />
+              <span><span className="block font-semibold">Allow equivalent activities</span><span className="mt-1 block text-xs text-muted-foreground">An alternative can count toward this habit's progress and streak. Turn this off for specific habits such as running practice.</span></span>
+            </label>
+
             <Field label="End date (optional)" htmlFor="end-date">
               <Input
                 id="end-date"
@@ -878,6 +908,29 @@ function Index() {
               </div>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={skipHabitId !== null} onOpenChange={(open) => { if (!open) setSkipHabitId(null); }}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto rounded-3xl border-navy/10 bg-background text-navy sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>What happened today?</DialogTitle>
+            <DialogDescription>You can share why you couldn't do it or what you did instead.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" variant={reflectionType === "reason" ? "default" : "outline"} onClick={() => setReflectionType("reason")} className="h-auto min-h-11 rounded-xl px-2 py-3 text-xs">I couldn't do it</Button>
+              <Button type="button" variant={reflectionType === "alternative" ? "default" : "outline"} onClick={() => setReflectionType("alternative")} className="h-auto min-h-11 rounded-xl px-2 py-3 text-xs">I did something else</Button>
+            </div>
+            <label htmlFor="skip-reflection" className="block text-sm font-semibold">{reflectionType === "reason" ? "Why did you skip?" : "What did you do instead?"}</label>
+            <textarea id="skip-reflection" value={reflectionText} onChange={(event) => setReflectionText(event.target.value)} rows={3} maxLength={300} placeholder={reflectionType === "reason" ? "I got sick, it was raining, or something unexpected came up..." : "I went swimming instead of running..."} className="w-full resize-y rounded-xl border border-navy/20 bg-background p-3 text-sm text-navy outline-none focus-visible:ring-2 focus-visible:ring-aqua" />
+            {reflectionType === "alternative" && (
+              <p className="rounded-xl bg-aqua/10 p-3 text-xs text-navy">{habits.find((item) => item.id === skipHabitId)?.allowAlternatives ? "This habit allows equivalent activities, so this will count toward its progress and streak." : "This habit does not allow equivalent activities yet. Your alternative will be recorded, but won't count toward its progress or streak. You can change this in Edit habit."}</p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={() => setSkipHabitId(null)} className="rounded-xl">Cancel</Button>
+              <Button type="button" disabled={!reflectionText.trim()} onClick={saveSkipReflection} className="rounded-xl bg-navy text-background hover:bg-navy/90">Save</Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </main>
@@ -962,6 +1015,13 @@ function HabitCard({
           </span>
         ) : null}
       </div>
+
+      {log?.reflection && (
+        <div className="mt-3 rounded-2xl bg-navy/5 px-3 py-2 text-sm text-navy">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{log.reflection.type === "reason" ? "Why you skipped" : log.reflection.countsTowardHabit ? "Alternative activity · counts" : "Alternative activity · recorded only"}</p>
+          <p className="mt-1">{log.reflection.text}</p>
+        </div>
+      )}
 
       {habit.goal.type === "none" ? (
         <div className="mt-4 flex items-center gap-2">
